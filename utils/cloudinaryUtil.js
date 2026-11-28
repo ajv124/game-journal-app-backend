@@ -9,4 +9,8 @@ exports.uploadImages = (files = []) =>
     })))
 
 exports.deleteImages = (images = []) =>
-    Promise.all(images.map(img => cloudinary.uploader.destroy(img.publicId)))
+    Promise.all(
+        images
+            .filter(img => img && img.publicId)
+            .map(img => cloudinary.uploader.destroy(img.publicId))
+    )

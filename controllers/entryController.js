@@ -45,7 +45,7 @@ exports.editEntryController = async (req, res) => {
             images: [...existing, ...uploaded]
         })
         await entry.save()
-        await deleteImages(removed.map((img) => img.publicId))
+        await deleteImages(removed)
 
         res.status(200).json(entry)
     } catch (error) {
@@ -59,7 +59,7 @@ exports.removeEntryController = async (req, res) => {
         const { id } = req.params
         const deletedEntry = await entries.findByIdAndDelete(id)
         if (!deletedEntry) return res.status(404).json("Entry not found")
-        await deleteImages(deletedEntry.images.map((img) => img.publicId))
+        await deleteImages(deletedEntry.images)
         res.status(200).json(deletedEntry)
     } catch (error) {
         console.log(error)

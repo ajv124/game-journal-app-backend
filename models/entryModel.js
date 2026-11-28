@@ -6,6 +6,17 @@ const entrySchema = new mongoose.Schema({
         required: true
     },
 
+    gameId: {
+        type: String,
+        required: true
+    },
+
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "users",
+        required: true
+    },
+
     type: {
         type: String,
         enum: [
@@ -35,13 +46,28 @@ const entrySchema = new mongoose.Schema({
         default: ""
     },
 
+    rating: {
+        type: Number,
+        min: 1,
+        max: 10
+    },
+
+    attempts: {
+        type: Number,
+        min: 1
+    },
+
     images: {
-        type: [String],
+        type: [{ url: String, publicId: String }],
         default: []
     },
 
+    isPublic: {
+        type: Boolean,
+        default: false
+    }
 }, { timestamps: true });
 
-entrySchema.index({ userId: 1, gameId: 1 },{ unique: true });
+entrySchema.index({ timelineId: 1 });
 
 module.exports = mongoose.model("entries", entrySchema);

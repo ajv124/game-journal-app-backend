@@ -18,6 +18,5 @@ const timelineSchema = new mongoose.Schema({
 
 }, { timestamps: true });
 
-timelineSchema.index({ userId: 1, gameId: 1 },{ unique: true });
-
+timelineSchema.index({ userId: 1, gameId: 1 });
 module.exports = mongoose.model("timelines", timelineSchema);

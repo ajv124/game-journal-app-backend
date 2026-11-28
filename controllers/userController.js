@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt')
 const users = require("../models/userModel")
 const jwt = require("jsonwebtoken")
+const { uploadImages } = require('../utils/cloudinaryUtil')
 
 exports.registerController = async (req, res) => {
     try {
@@ -37,7 +38,7 @@ exports.loginController = async (req, res) => {
             const isPasswordMatch = await bcrypt.compare(password, existingUser.password)
             if (isPasswordMatch) {
                 const token = jwt.sign(
-                    { userId: existingUser._id, username: existingUser.username, email: existingUser.email, role: existingUser.role },
+                    { userId: existingUser._id, username: existingUser.username, email: existingUser.email },
                     process.env.JWTSECRET,
                     { expiresIn: '1d' }
                 )
@@ -53,7 +54,6 @@ exports.loginController = async (req, res) => {
                         _id: existingUser._id,
                         username: existingUser.username,
                         email: existingUser.email,
-                        role: existingUser.role,
                         picture: existingUser.picture
                     }
                 })
@@ -90,6 +90,36 @@ exports.getUserController = async (req, res) => {
         }
     } catch (error) {
         console.log(error)
+        return res.status(500).json("Internal server error")
+    }
+}
+
+exports.updateUserController = async (req, res) => {
+    try {
+        const id = req.payload.userId
+        const { username, email } = req.body
+        if (!username || !email) {
+            return res.status(400).json("Username and email are required")
+        }
+        const existingUsername = await users.findOne({ username, _id: { $ne: id } })
+        if (existingUsername) {
+            return res.status(409).json("Username is already taken")
+        }
+        const existingEmail = await users.findOne({ email: email.toLowerCase(), _id: { $ne: id } })
+        if (existingEmail) {
+            return res.status(409).json("Email is already in use")
+        }
+        const update = { username, email }
+        if (req.file) {
+            const [image] = await uploadImages([req.file])
+            update.picture = image.url
+        }
+        const updatedUser = await users
+            .findByIdAndUpdate(id, update, { new: true })
+            .select("-password")
+        return res.status(200).json(updatedUser)
+    } catch (error) {
+        console.error(error)
         return res.status(500).json("Internal server error")
     }
 }
